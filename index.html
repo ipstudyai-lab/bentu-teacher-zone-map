@@ -8,7 +8,7 @@
 <div class="zm">
 <header id="intro">
 <h1 class="zm-title">本土語文師資分區地圖</h1>
-<p class="zm-lead">依分區法，賽夏語、西群卑南語、雅美語三個語別共需 <b data-draw="lead" data-key="需求師資">—</b> 位師資，分布在 <b data-draw="lead" data-key="區域數">—</b> 個有開班的區域，共 <b data-draw="lead" data-key="班數">—</b> 班。</p>
+<p class="zm-lead">依分區法，賽夏語、西群卑南語、雅美語三個語別共需 <b data-draw="lead" data-key="需求師資">—</b> 位師資，分布在 <b data-draw="lead" data-key="縣市數">—</b> 個縣市的 <b data-draw="lead" data-key="區域數">—</b> 個有開班的區域，共 <b data-draw="lead" data-key="班數">—</b> 班。</p>
 <p class="zm-note" style="font-size:14px"><a href="atlas.html" style="color:#2b6cb0">看各縣市的分區圖冊：18 個縣市的分區地圖與文字說明 →</a></p>
 </header>
 <section class="zm-card" id="method">
@@ -96,6 +96,7 @@ for(const l of LANGS.slice(1))for(const [id,n,c] of DEM[l]||[]){const z=zoneInfo
 zoneDemand.sort((x,y)=>ORDER(x.語別,y.語別)||cmp(x.縣市,y.縣市)||cmp(x.區域代號,y.區域代號));
 const countyDemand=(()=>{const m=new Map();for(const r of zoneDemand){const k=r.語別+'|'+r.縣市;if(!m.has(k))m.set(k,{語別:r.語別,縣市:r.縣市,區域數:0,班數:0,需求師資:0});const t=m.get(k);t.區域數+=1;t.班數+=r.班數;t.需求師資+=r.需求師資;}return [...m.values()].sort((x,y)=>ORDER(x.語別,y.語別)||cmp(x.縣市,y.縣市));})();
 const langTotals=new Map(LANGS.map(l=>[l,{區域數:0,班數:0,需求師資:0}]));for(const r of zoneDemand){const t=langTotals.get(r.語別);t.區域數+=1;t.班數+=r.班數;t.需求師資+=r.需求師資;}
+for(const [l,t] of langTotals)t.縣市數=new Set(zoneDemand.filter(r=>r.語別===l).map(r=>r.縣市)).size;
 let lang='全部';
 document.querySelectorAll('[data-draw="lead"],[data-draw="kpi"]').forEach(el=>{el.textContent=String(langTotals.get(el.dataset.lang||'全部')[el.dataset.key]);});
 const STEPS=[1,3,6,11,16],STEP_LABELS=['1–2 班','3–5 班','6–10 班','11–15 班','16 班以上'],STEP_COL=['#dbe7f5','#b0cbea','#7ba7d8','#4a7fc0','#24589c'];
