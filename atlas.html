@@ -65,6 +65,13 @@ tfoot td{border-bottom:none}
   th,td{padding:3px 4px}
   .towns{font-size:9.5pt}
 }
+th.num{text-align:right}
+table.grid{border:1px solid var(--line)}
+table.grid th,table.grid td{border:1px solid var(--line);padding:5px 10px}
+table.grid thead th{background:#f3f1ec;color:var(--fg)}
+#ctab{width:auto;min-width:420px}
+#ctab th.num,#ctab td.num{width:88px}
+@media print{table.grid th,table.grid td{padding:3px 6px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -85,7 +92,7 @@ tfoot td{border-bottom:none}
 <li><b>區域數盡量少</b>：符合以上條件的分法中，取區域數最少的；區域數相同時，取區內車程較短的分法。</li>
 </ol>
 <h3 style="margin-top:14px">各縣市區域數</h3>
-<table id="ctab"><thead><tr><th>縣市</th><th class="num">一般</th><th class="num">山地原住民區</th><th class="num">離島</th><th class="num">合計</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<table id="ctab" class="grid"><thead><tr><th>縣市</th><th class="num">一般</th><th class="num">山地原住民區</th><th class="num">離島</th><th class="num">合計</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
 <p class="note">「最遠車程」是區內相距最遠的兩個區公所之間的機車車程。標「估」的是以直線距離估算的數值，其餘都是 2026/12/24–25 以 Google 地圖實際查詢。區內位於邊緣的兩所學校，實際車程可能比區公所之間更遠。</p>
 </div>
 <div class="card">
@@ -163,7 +170,7 @@ function drawCounty(G,c,i,host){
     const far=z.type==='一般'?(z.towns.length>1?`${z.far} 分${z.est?'（估）':''}`:'—'):'—';
     const tp=z.type==='一般'?(z.towns.length>1?'一般':'一般（單一鄉鎮）'):z.type;
     return `<tr><td class="zid">${sw}${z.id}</td><td class="towns">${z.towns.join('、')}</td><td class="num">${far}</td><td class="type">${tp}</td></tr>`;}).join('');
-  sec.querySelector('.txt').innerHTML=`<p class="summary">${s}</p><table><thead><tr><th>區域</th><th>包含鄉鎮市區</th><th class="num">最遠車程</th><th>類型</th></tr></thead><tbody>${rows}</tbody></table>`;
+  sec.querySelector('.txt').innerHTML=`<p class="summary">${s}</p><table class="grid"><thead><tr><th>區域</th><th>包含鄉鎮市區</th><th class="num">最遠車程</th><th>類型</th></tr></thead><tbody>${rows}</tbody></table>`;
   // 地圖
   let W=560;const fc={type:'FeatureCollection',features:fs};
   const bb=d3.geoPath(d3.geoMercator().fitWidth(W-24,fc)).bounds(fc);const asp=(bb[1][1]-bb[0][1])/(bb[1][0]-bb[0][0]);
