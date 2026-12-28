@@ -71,15 +71,16 @@ table.grid th,table.grid td{border:1px solid var(--line);padding:5px 10px}
 table.grid thead th{background:#f3f1ec;color:var(--fg)}
 #ctab{width:auto;min-width:420px}
 #ctab th.num,#ctab td.num{width:88px}
-@media print{table.grid th,table.grid td{padding:3px 6px}}
+@media print{table.grid th,table.grid td{padding:3px 6px}#ctab th,#ctab td{padding:1px 6px;font-size:9.5pt}.rules li{font-size:10pt}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="data.js"></script>
 </head><body>
 <div class="wrap">
 <header>
 <h1>本土語文師資分區圖冊</h1>
-<p class="sub">18 個縣市、91 個區域的分區位置與說明。每個縣市一張地圖，同一顏色為同一區。</p>
+<p class="sub">22 個縣市、106 個區域的分區位置與說明。每個縣市一張地圖，同一顏色為同一區。</p>
 <nav class="nav" id="nav"></nav>
 </header>
 <section class="intro">
@@ -88,12 +89,12 @@ table.grid thead th{background:#f3f1ec;color:var(--fg)}
 <ol class="rules">
 <li><b>以鄉鎮市區為單位</b>，把同一縣市內相鄰的鄉鎮市區併成一個區域，跨縣市不合併。</li>
 <li><b>區內車程 40 分鐘內</b>：同一區內任兩個鄉鎮市區的公所之間，機車車程都在 40 分鐘內（Google 地圖機車路線）。</li>
-<li><b>山區與離島單獨一區</b>：山地原住民區，以及沒有道路相連的離島（綠島、小琉球、烏坵），各自單獨成一區。</li>
+<li><b>山區與離島單獨一區</b>：山地原住民區（含阿里山鄉），以及沒有道路相連的離島（綠島、小琉球、烏坵、望安、七美、連江縣各鄉），各自單獨成一區。</li>
 <li><b>區域數盡量少</b>：符合以上條件的分法中，取區域數最少的；區域數相同時，取區內車程較短的分法。</li>
 </ol>
 <h3 style="margin-top:14px">各縣市區域數</h3>
 <table id="ctab" class="grid"><thead><tr><th>縣市</th><th class="num">一般</th><th class="num">山地原住民區</th><th class="num">離島</th><th class="num">合計</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
-<p class="note">「最遠車程」是區內相距最遠的兩個區公所之間的機車車程。標「估」的是以直線距離估算的數值，其餘都是 2026/12/24–25 以 Google 地圖實際查詢。區內位於邊緣的兩所學校，實際車程可能比區公所之間更遠。</p>
+<p class="note">「最遠車程」是區內相距最遠的兩個區公所之間的機車車程。標「估」的是以直線距離估算的數值，其餘都是 2026/12/24–28 以 Google 地圖實際查詢。區內位於邊緣的兩所學校，實際車程可能比區公所之間更遠。</p>
 </div>
 <div class="card">
 <h3>總覽</h3>
@@ -105,8 +106,8 @@ table.grid thead th{background:#f3f1ec;color:var(--fg)}
 <p class="note">資料整理：2026 年 12 月。<a class="back" href="./">回分區地圖與師資需求</a></p>
 </div>
 <script>
-const ZONES=[["南投01","南投縣","仁愛鄉","",0,1],["南投02","南投縣","國姓鄉、埔里鎮、魚池鄉","31",0,0],["南投03","南投縣","中寮鄉、南投市、草屯鎮","26",0,0],["南投04","南投縣","名間鄉、水里鄉、竹山鎮、集集鎮、鹿谷鄉","33",0,0],["南投05","南投縣","信義鄉","",0,1],["宜蘭01","宜蘭縣","員山鄉、壯圍鄉、宜蘭市、礁溪鄉、頭城鎮","28",0,0],["宜蘭02","宜蘭縣","大同鄉","",0,1],["宜蘭03","宜蘭縣","三星鄉、五結鄉、冬山鄉、羅東鎮、蘇澳鎮","33",0,0],["宜蘭04","宜蘭縣","南澳鄉","",0,1],["彰化01","彰化縣","伸港鄉、和美鎮、埔鹽鄉、大村鄉、彰化市、溪湖鎮、福興鄉、秀水鄉、線西鄉、芬園鄉、花壇鄉、鹿港鎮","36",0,0],["彰化02","彰化縣","二水鄉、北斗鎮、員林市、埔心鄉、永靖鄉、溪州鄉、田中鎮、田尾鄉、社頭鄉","30",0,0],["彰化03","彰化縣","二林鎮、埤頭鄉、大城鄉、竹塘鄉、芳苑鄉","24",0,0],["新北01","新北市","三芝區、石門區、金山區","29",0,0],["新北02","新北市","汐止區、萬里區","35",0,0],["新北03","新北市","三重區、五股區、八里區、林口區、泰山區、淡水區、蘆洲區","37",0,0],["新北04","新北市","瑞芳區、貢寮區、雙溪區","29",0,0],["新北05","新北市","中和區、新店區、板橋區、永和區","34",0,0],["新北06","新北市","坪林區、平溪區、深坑區、石碇區","36",0,0],["新北07","新北市","三峽區、土城區、新莊區、樹林區、鶯歌區","29",0,0],["新北08","新北市","烏來區","",0,1],["竹市01","新竹市","北區、東區、香山區","13",1,0],["竹縣01","新竹縣","新豐鄉、湖口鄉、竹北市","20",0,0],["竹縣02","新竹縣","北埔鄉、寶山鄉、峨眉鄉、新埔鎮、橫山鄉、竹東鎮、芎林鄉、關西鎮","38",0,0],["竹縣03","新竹縣","尖石鄉","",0,1],["竹縣04","新竹縣","五峰鄉","",0,1],["桃園01","桃園市","桃園區、蘆竹區、龜山區","19",1,0],["桃園02","桃園市","大園區、新屋區、楊梅區、觀音區","35",0,0],["桃園03","桃園市","中壢區、八德區、大溪區、平鎮區、龍潭區","34",0,0],["桃園04","桃園市","復興區","",0,1],["臺中01","臺中市","外埔區、大甲區、大雅區、神岡區","32",0,0],["臺中02","臺中市","后里區、新社區、東勢區、石岡區、豐原區","28",0,0],["臺中03","臺中市","大安區、大肚區、梧棲區、沙鹿區、清水區、龍井區","40",0,0],["臺中04","臺中市","和平區","",0,1],["臺中05","臺中市","中區、北區、北屯區、南區、南屯區、大里區、太平區、東區、潭子區、烏日區、西區、西屯區、霧峰區","35",0,0],["臺北01","臺北市","中山區、中正區、北投區、士林區、大同區、大安區、萬華區","38",0,0],["臺北02","臺北市","信義區、內湖區、南港區、文山區、松山區","30",0,0],["臺南01","臺南市","下營區、六甲區、後壁區、新營區、東山區、柳營區、白河區、鹽水區","29",0,0],["臺南02","臺南市","七股區、佳里區、北門區、學甲區、安定區、官田區、將軍區、西港區、麻豆區","35",0,0],["臺南03","臺南市","南化區、左鎮區、楠西區、玉井區","22",0,0],["臺南04","臺南市","善化區、大內區、山上區、新化區、新市區、歸仁區、永康區、關廟區、龍崎區","39",0,0],["臺南05","臺南市","中西區、仁德區、北區、南區、安南區、安平區、東區","31",0,0],["苗栗01","苗栗縣","三灣鄉、南庄鄉、獅潭鄉、竹南鎮、造橋鄉、頭份市","36",0,0],["苗栗02","苗栗縣","公館鄉、大湖鄉、後龍鎮、苗栗市、西湖鄉、通霄鎮、銅鑼鄉、頭屋鄉","40",0,0],["苗栗03","苗栗縣","泰安鄉","",0,1],["苗栗04","苗栗縣","三義鄉、卓蘭鎮、苑裡鎮","29",0,0],["金門01","金門縣","烏坵鄉","",0,2],["金門02","金門縣","烈嶼鄉、金城鎮、金寧鄉、金沙鎮、金湖鎮","32",0,0],["高雄01","高雄市","那瑪夏區","",0,1],["高雄02","高雄市","桃源區","",0,1],["高雄03","高雄市","內門區、杉林區、甲仙區","34",0,0],["高雄04","高雄市","六龜區、旗山區、美濃區","34",0,0],["高雄05","高雄市","茂林區","",0,1],["高雄06","高雄市","永安區、湖內區、茄萣區、路竹區","22",0,0],["高雄07","高雄市","仁武區、大社區、岡山區、彌陀區、梓官區、楠梓區、橋頭區、燕巢區、田寮區、阿蓮區","37",0,0],["高雄08","高雄市","三民區、前金區、前鎮區、左營區、新興區、旗津區、苓雅區、鳥松區、鹽埕區、鼓山區","36",0,0],["高雄09","高雄市","大寮區、大樹區、小港區、林園區、鳳山區","38",0,0],["嘉義01","嘉義市","東區、西區","11",1,0],["基隆01","基隆市","七堵區、中山區、中正區、仁愛區、信義區、安樂區、暖暖區","17",1,0],["屏東01","屏東縣","九如鄉、里港鄉、高樹鄉","26",0,0],["屏東02","屏東縣","霧臺鄉","",0,1],["屏東03","屏東縣","三地門鄉","",0,1],["屏東04","屏東縣","瑪家鄉","",0,1],["屏東05","屏東縣","內埔鄉、屏東市、長治鄉、鹽埔鄉、麟洛鄉","32",0,0],["屏東06","屏東縣","泰武鄉","",0,1],["屏東07","屏東縣","南州鄉、崁頂鄉、新園鄉、新埤鄉、東港鎮、潮州鎮、竹田鄉、萬丹鄉、萬巒鄉","31",0,0],["屏東08","屏東縣","來義鄉","",0,1],["屏東09","屏東縣","春日鄉","",0,1],["屏東10","屏東縣","佳冬鄉、枋寮鄉、枋山鄉、林邊鄉","33",0,0],["屏東11","屏東縣","琉球鄉","",0,2],["屏東12","屏東縣","獅子鄉","",0,1],["屏東13","屏東縣","牡丹鄉","",0,1],["屏東14","屏東縣","恆春鎮、滿州鄉、車城鄉","25",0,0],["臺東01","臺東縣","長濱鄉","",0,0],["臺東02","臺東縣","海端鄉","",0,1],["臺東03","臺東縣","成功鎮、東河鄉","22",0,0],["臺東04","臺東縣","池上鄉、關山鎮、鹿野鄉","28",0,0],["臺東05","臺東縣","延平鄉","",0,1],["臺東06","臺東縣","卑南鄉、太麻里鄉、臺東市","31",0,0],["臺東07","臺東縣","綠島鄉","",0,2],["臺東08","臺東縣","金峰鄉","",0,1],["臺東09","臺東縣","大武鄉","",0,0],["臺東10","臺東縣","達仁鄉","",0,1],["臺東11","臺東縣","蘭嶼鄉","",0,1],["花蓮01","花蓮縣","秀林鄉","",0,1],["花蓮02","花蓮縣","吉安鄉、新城鄉、花蓮市","20",1,0],["花蓮03","花蓮縣","壽豐鄉、鳳林鎮","21",0,0],["花蓮04","花蓮縣","萬榮鄉","",0,1],["花蓮05","花蓮縣","豐濱鄉","",0,0],["花蓮06","花蓮縣","光復鄉、瑞穗鄉","23",0,0],["花蓮07","花蓮縣","卓溪鄉","",0,1],["花蓮08","花蓮縣","富里鄉、玉里鎮","28",0,0]];
-const ORDER=['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','嘉義市','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','金門縣'];
+const ZONES=window.ZONES;
+const ORDER=['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
 const TYPES=['一般','山地原住民區','離島'];
 const PALETTE=['#9cc3e6','#f5c08a','#a9d8a0','#eaa9c0','#c8b5ea','#f1df86','#9fd8d1','#ddb995'];
 const zones=ZONES.map(z=>({id:z[0],county:z[1],towns:z[2].split('、'),far:z[3],est:z[4],type:TYPES[z[5]]}));
@@ -119,7 +120,7 @@ document.getElementById('nav').innerHTML=ORDER.map((c,i)=>`<a href="#c${i}">${c}
 function hatch(svg,id,base){const p=svg.append('defs').append('pattern').attr('id',id).attr('patternUnits','userSpaceOnUse').attr('width',6).attr('height',6).attr('patternTransform','rotate(45)');p.append('rect').attr('width',6).attr('height',6).attr('fill',base);p.append('line').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',6).attr('stroke','#a39d91').attr('stroke-width',1.8);}
 function build(topo){
   const n=s=>s.replace(/台/g,'臺');
-  const all=topo.objects.towns.geometries.filter(g=>{const c=n(g.properties.COUNTYNAME),t=n(g.properties.TOWNNAME);g.properties.county=c;g.properties.town=t;g.properties.zone=town2zone.get(c+'-'+t)||'';return c!=='連江縣'&&!(c==='金門縣'&&t==='烏坵鄉');});
+  const all=topo.objects.towns.geometries.filter(g=>{const c=n(g.properties.COUNTYNAME),t=n(g.properties.TOWNNAME);g.properties.county=c;g.properties.town=t;g.properties.zone=town2zone.get(c+'-'+t)||'';return !(c==='金門縣'&&t==='烏坵鄉');});
   const obj={type:'GeometryCollection',geometries:all};
   const feats=topojson.feature(topo,obj).features;
   // 各縣市一般區域著色：同一縣市內每區不同色
@@ -135,20 +136,25 @@ function fillOf(G,f,hid){const zid=f.properties.zone;if(!zid)return '#e6e3dc';co
 function drawOverview(G){
   const el=document.getElementById('overview');const W=520,H=660;
   const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`);hatch(svg,'hov','#f4f2ee');
-  const main=G.feats.filter(f=>f.properties.county!=='金門縣'),kin=G.feats.filter(f=>f.properties.county==='金門縣');
+  const isIn=f=>f.properties.county==='金門縣'||f.properties.county==='連江縣';
+  const main=G.feats.filter(f=>!isIn(f)),kin=G.feats.filter(f=>f.properties.county==='金門縣'),mat=G.feats.filter(f=>f.properties.county==='連江縣');
   const path=d3.geoPath(d3.geoMercator().fitExtent([[60,6],[W-6,H-6]],{type:'FeatureCollection',features:main}));
+  const fillO=f=>f.properties.zone?(zoneById.get(f.properties.zone).type==='一般'?'#cfd9e6':'url(#hov)'):'#e6e3dc';
   const g=svg.append('g');
-  g.selectAll('path').data(main).join('path').attr('d',path).attr('fill',f=>f.properties.zone?(zoneById.get(f.properties.zone).type==='一般'?'#cfd9e6':'url(#hov)'):'#e6e3dc');
+  g.selectAll('path').data(main).join('path').attr('d',path).attr('fill',fillO);
   g.append('path').datum(G.zoneLine).attr('d',path).attr('fill','none').attr('stroke','#7d786e').attr('stroke-width',0.6);
   g.append('path').datum(G.countyLine).attr('d',path).attr('fill','none').attr('stroke','#1f1e1c').attr('stroke-width',1.2);
   const iw=150,ih=95;const gk=svg.append('g');
-  gk.append('rect').attr('x',.5).attr('y',.5).attr('width',iw).attr('height',ih).attr('rx',4).attr('fill','#fff').attr('stroke','#e3e0d8');
+  gk.append('rect').attr('x',.5).attr('y',.5).attr('width',iw).attr('height',2*ih+6).attr('rx',4).attr('fill','#fff').attr('stroke','#e3e0d8');
+  gk.append('line').attr('x1',4).attr('x2',iw-4).attr('y1',ih+3).attr('y2',ih+3).attr('stroke','#e3e0d8');
   const pk=d3.geoPath(d3.geoMercator().fitExtent([[8,8],[iw-8,ih-18]],{type:'FeatureCollection',features:kin}));
-  gk.selectAll('path').data(kin).join('path').attr('d',pk).attr('fill','#cfd9e6').attr('stroke','#7d786e').attr('stroke-width',.6);
-  gk.append('text').attr('x',8).attr('y',ih-6).attr('font-size',11).attr('fill','#6b6862').text('金門縣');
-  ORDER.forEach((c,i)=>{const fs=G.feats.filter(f=>f.properties.county===c);if(!fs.length)return;const isK=c==='金門縣';const p=isK?pk:path;
-    const c0=p.centroid({type:'FeatureCollection',features:fs});const off={'基隆市':[16,-6],'臺北市':[-2,4],'新北市':[30,22],'新竹市':[-24,0],'嘉義市':[-26,0],'新竹縣':[10,4]}[c]||[0,0];
-    const a=(isK?gk:svg).append('a').attr('href',`#c${i}`);
+  const pm=d3.geoPath(d3.geoMercator().fitExtent([[8,ih+12],[iw-8,2*ih-12]],{type:'FeatureCollection',features:mat}));
+  gk.selectAll('path.k').data(kin).join('path').attr('class','k').attr('d',pk).attr('fill',fillO).attr('stroke','#7d786e').attr('stroke-width',.6);
+  gk.selectAll('path.m').data(mat).join('path').attr('class','m').attr('d',pm).attr('fill',fillO).attr('stroke','#7d786e').attr('stroke-width',.6);
+  ORDER.forEach((c,i)=>{const fs=G.feats.filter(f=>f.properties.county===c);if(!fs.length)return;
+    let p=path,c0;if(c==='金門縣'){c0=[iw/2,ih-8];}else if(c==='連江縣'){c0=[iw/2,2*ih];}else c0=p.centroid({type:'FeatureCollection',features:fs});
+    const off={'基隆市':[16,-6],'臺北市':[-2,4],'新北市':[30,22],'新竹市':[-24,0],'嘉義市':[-26,-4],'新竹縣':[10,4],'嘉義縣':[8,10],'澎湖縣':[0,-14]}[c]||[0,0];
+    const a=(c==='金門縣'||c==='連江縣'?gk:svg).append('a').attr('href',`#c${i}`);
     a.append('text').attr('x',c0[0]+off[0]).attr('y',c0[1]+off[1]).attr('text-anchor','middle').attr('dy','.35em').attr('class','lab-zone').style('font-size','11px').text(c);});
 }
 function drawCounty(G,c,i,host){
@@ -156,7 +162,7 @@ function drawCounty(G,c,i,host){
   const fs=G.feats.filter(f=>f.properties.county===c);
   const nGen=cz.filter(z=>z.type==='一般').length,nMt=cz.filter(z=>z.type==='山地原住民區'),nIs=cz.filter(z=>z.type==='離島');
   const sec=document.createElement('section');sec.className='cty card';sec.id='c'+i;host.append(sec);
-  const parts=[`一般區域 ${nGen} 區`];if(nMt.length)parts.push(`山地原住民區 ${nMt.length} 區`);if(nIs.length)parts.push(`離島 ${nIs.length} 區`);
+  const parts=nGen?[`一般區域 ${nGen} 區`]:[];if(nMt.length)parts.push(`山地原住民區 ${nMt.length} 區`);if(nIs.length)parts.push(`離島 ${nIs.length} 區`);
   sec.innerHTML=`<div class="cty-head"><h2>${c}</h2><span class="sub">共 ${cz.length} 區・${parts.join('、')}</span><span class="top"><a href="#">回頂端</a></span></div><div class="cty-body"><div class="map"></div><div class="txt"></div></div>`;
   // 文字
   const gen=cz.filter(z=>z.type==='一般');const multi=gen.filter(z=>z.towns.length>1),single=gen.filter(z=>z.towns.length===1);
