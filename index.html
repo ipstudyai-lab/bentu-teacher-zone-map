@@ -14,6 +14,16 @@
 .zm-table tbody tr.pick:hover{background:#f6f4ef}
 .zm-table tbody tr.on{background:#e9f0f9}
 .zm-table th.zm-num{text-align:right}
+.zm-sel.c{min-width:150px}
+.zm-zt{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-weight:400;margin-top:2px}
+.zm-tag{display:inline-block;font-size:11px;font-weight:400;color:var(--color-fg-muted);border:1px solid var(--color-border-line);border-radius:4px;padding:0 4px;margin-left:4px}
+.zm-table tr.sub td{background:#f6f4ef;font-weight:var(--cds-font-weight-medium)}
+.zm-table tr.zs td{border-top:2px solid #cfcabf}
+.zm-table td.none{color:var(--color-fg-muted)}
+.zm-table tr.sub td:first-child{white-space:nowrap}
+.zm-table.ztab td.lang{white-space:nowrap}
+@media (min-width:760px){body.cmode #map-card{position:sticky;top:10px}}
+@media print{body.cmode #map-card{position:static}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -58,17 +68,17 @@
 </ol>
 </section>
 <div class="zm-kpis" id="kpis"></div>
-<div class="zm-selrow"><label for="sel"><b>選擇語別：</b></label><select id="sel" class="zm-sel"></select></div>
+<div class="zm-selrow"><label for="sel"><b>選擇語別：</b></label><select id="sel" class="zm-sel"></select><label for="csel" style="margin-left:8px"><b>選擇縣市：</b></label><select id="csel" class="zm-sel c"></select></div>
 <div class="zm-grid">
 <section class="zm-card" id="map-card">
-<h2 class="zm-h2">分區地圖：<span class="lname">—</span></h2>
+<h2 class="zm-h2">分區地圖：<span class="cname"></span><span class="lname">—</span></h2>
 <div class="zm-legend" id="legend"></div>
 <div class="zm-map" id="map" role="img" aria-label="22 個縣市的分區地圖，顏色深淺表示該區班數，圓圈數字為需求師資"></div>
-<p class="zm-note">粗線是區域界線，細線是鄉鎮市區界線；斜灰色為山地原住民區或離島中沒有開班的區域。滑過或點選區域可看明細。左上角小圖為金門縣與連江縣，烏坵鄉未畫入。</p>
+<p class="zm-note" id="mapnote">粗線是區域界線，細線是鄉鎮市區界線；斜灰色為山地原住民區或離島中沒有開班的區域。滑過或點選區域可看明細。左上角小圖為金門縣與連江縣，烏坵鄉未畫入。</p>
 </section>
 <section class="zm-card">
-<h2 class="zm-h2">各縣市需求師資：<span class="lname">—</span></h2>
-<div class="zm-tablewrap"><table class="zm-table grid"><thead><tr><th>縣市</th><th class="zm-num">有開班區域</th><th class="zm-num">班數</th><th class="zm-num">需求師資</th></tr></thead><tbody id="ctab"></tbody><tfoot id="cfoot"></tfoot></table></div>
+<h2 class="zm-h2" id="rtitle">各縣市需求師資：<span class="lname">—</span></h2>
+<div class="zm-tablewrap"><table class="zm-table grid"><thead id="rhead"></thead><tbody id="ctab"></tbody><tfoot id="cfoot"></tfoot></table></div>
 </section>
 </div>
 <section class="zm-card">
@@ -77,7 +87,7 @@
 <div class="zm-tablewrap"><table class="zm-table grid"><thead><tr><th>語群</th><th>語別</th><th class="zm-num">有開班縣市</th><th class="zm-num">有開班區域</th><th class="zm-num">班數</th><th class="zm-num">需求師資</th></tr></thead><tbody id="ltab"></tbody><tfoot id="lfoot"></tfoot></table></div>
 </section>
 <section class="zm-card">
-<h2 class="zm-h2">有開班的區域：<span class="lname">—</span></h2>
+<h2 class="zm-h2">有開班的區域：<span class="cname"></span><span class="lname">—</span></h2>
 <div class="zm-tablewrap"><table class="zm-table grid"><thead><tr><th>區域</th><th>縣市</th><th>包含鄉鎮市區</th><th class="zm-num">班數</th><th class="zm-num">需求師資</th></tr></thead><tbody id="ztab"></tbody></table></div>
 </section>
 <details>
@@ -112,6 +122,9 @@ const sel=document.getElementById('sel');
 let opt='<option value="ALL" class="tot">◆ 全部語別合計</option>';
 for(const g of GROUPS){const ls=LANGS.filter(l=>l[2]===g);opt+=`<optgroup label="${g}">`+(ls.length>1?`<option value="G:${g}" class="tot">◆ ${g}合計</option>`:'')+ls.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')+'</optgroup>';}
 sel.innerHTML=opt;
+const csel=document.getElementById('csel');
+const COUNTIES=[...new Set(ZONES.map(z=>z[1]))];
+csel.innerHTML='<option value="">全部縣市</option>'+COUNTIES.map(c=>`<option value="${c}">${c}</option>`).join('');
 // 語別一覽
 {let T={c:0,t:0};document.getElementById('ltab').innerHTML=LANGS.map(l=>{const m=agg(l[0]);const c=sum(m,'c'),t=sum(m,'t');T.c+=c;T.t+=t;const cn=new Set([...m.keys()].map(z=>zinfo.get(z).county)).size;return `<tr class="pick" data-v="${l[0]}"><td>${l[2]}</td><td>${l[1]}</td><td class="zm-num">${cn}</td><td class="zm-num">${m.size}</td><td class="zm-num">${c}</td><td class="zm-num"><b>${t}</b></td></tr>`;}).join('');
 document.getElementById('lfoot').innerHTML=`<tr><td colspan="4">合計（${LANGS.length} 個語別）</td><td class="zm-num">${T.c}</td><td class="zm-num">${T.t}</td></tr>`;}
@@ -125,8 +138,12 @@ const tip=d3.select(mapEl).append('div').attr('class','zm-tip').style('display',
 let GEO=null;
 function buildGeo(topo){const n=s=>s.replace(/台/g,'臺');const gs=[];for(const g of topo.objects.towns.geometries){const c=n(g.properties.COUNTYNAME),t=n(g.properties.TOWNNAME);if(c==='金門縣'&&t==='烏坵鄉')continue;g.properties.county=c;g.properties.town=t;g.properties.zone=t2z.get(c+'-'+t)||'';gs.push(g);}
   const obj={type:'GeometryCollection',geometries:gs},z=g=>g.properties.zone;
-  return {towns:topojson.feature(topo,obj).features,zoneLine:topojson.mesh(topo,obj,(a,b)=>(z(a)||z(b))&&(a===b||z(a)!==z(b))),townLine:topojson.mesh(topo,obj,(a,b)=>a!==b&&z(a)&&z(a)===z(b))};}
-function drawMap(m,st){if(!GEO)return;
+  return {topo,obj,cmesh:new Map(),towns:topojson.feature(topo,obj).features,zoneLine:topojson.mesh(topo,obj,(a,b)=>(z(a)||z(b))&&(a===b||z(a)!==z(b))),townLine:topojson.mesh(topo,obj,(a,b)=>a!==b&&z(a)&&z(a)===z(b))};}
+function pole(path,f){const g=f.geometry;let poly=g;if(g.type==='MultiPolygon'){let best=null,ba=-1;for(const c of g.coordinates){const p={type:'Polygon',coordinates:c};const a=path.area(p);if(a>ba){ba=a;best=p;}}poly=best;}
+  const c=path.centroid(poly);const ring=poly.coordinates[0].map(p=>path.projection()(p));
+  if(d3.polygonContains(ring,c))return c;
+  const b=path.bounds(poly);let bestP=c,bd=-1;for(let x=b[0][0];x<=b[1][0];x+=(b[1][0]-b[0][0])/12)for(let y=b[0][1];y<=b[1][1];y+=(b[1][1]-b[0][1])/12){if(!d3.polygonContains(ring,[x,y]))continue;let dmin=1e9;for(const r of ring){const d=(r[0]-x)**2+(r[1]-y)**2;if(d<dmin)dmin=d;}if(dmin>bd){bd=dmin;bestP=[x,y];}}return bestP;}
+function drawMap(m,st){if(!GEO)return;const C=csel.value;
   const per=new Map();const cs=new Set(codesOf(sel.value));for(const r of rows){if(!cs.has(r.code))continue;if(!per.has(r.zid))per.set(r.zid,[]);per.get(r.zid).push(r);}
   const fill=c=>{let i=-1;st.forEach((s,k)=>{if(c>=s[0])i=k;});return i<0?null:COL[i];};
   const towns=GEO.towns,isIn=f=>f.properties.county==='金門縣'||f.properties.county==='連江縣';
@@ -144,6 +161,7 @@ function drawMap(m,st){if(!GEO)return;
       const a=m.get(z);if(!a)tip.append('div').text('無開班');else{tip.append('div').html(`<b>${a.c} 班，需求 ${a.t} 位</b>`);const L=(per.get(z)||[]).sort((x,y)=>y.c-x.c);if(L.length>1)L.slice(0,8).forEach(r=>tip.append('div').attr('class','zm-tip-m').text(`${lname.get(r.code)} ${r.c} 班／${r.t} 位`));if(L.length>8)tip.append('div').attr('class','zm-tip-m').text(`…等 ${L.length} 個語別`);}}
     const b=mapEl.getBoundingClientRect();let x=ev.clientX-b.left+12,y=ev.clientY-b.top+12;tip.style('display','block');const tw=tip.node().offsetWidth,th=tip.node().offsetHeight;if(x+tw>b.width)x=Math.max(0,b.width-tw-4);if(y+th>b.height)y=Math.max(0,y-th-24);tip.style('left',x+'px').style('top',y+'px');};
   const hide=()=>tip.style('display','none');
+  if(C){drawCounty(C,m,fill,fT,show,hide,W);return;}
   const g=svg.append('g');g.selectAll('path').data(main).join('path').attr('d',path).style('fill',fT).on('mousemove',show).on('mouseleave',hide).on('click',show);
   g.append('path').datum(GEO.townLine).attr('d',path).style('fill','none').style('stroke','var(--cds-chart-grid)').attr('stroke-width',.5).style('pointer-events','none');
   g.append('path').datum(GEO.zoneLine).attr('d',path).style('fill','none').style('stroke','var(--cds-chart-axis)').attr('stroke-width',1.2).style('pointer-events','none');
@@ -156,17 +174,65 @@ function drawMap(m,st){if(!GEO)return;
   const R=r=>(W<420?6:8)+(r.n>=10?2:0);
   nd.append('circle').attr('r',R).style('fill','var(--color-panel)').style('stroke','var(--color-fg)').attr('stroke-width',1);
   nd.append('text').attr('text-anchor','middle').attr('dy','.35em').style('fill','var(--color-fg)').style('font-size',W<420?'8px':'10px').style('font-weight',600).text(r=>r.n);}
+function drawCounty(C,m,fill,fT,show,hide,W){
+  const fs=GEO.towns.filter(f=>f.properties.county===C),fc={type:'FeatureCollection',features:fs};
+  const pr0=d3.geoMercator().fitWidth(W*0.92,fc),b0=d3.geoPath(pr0).bounds(fc);
+  const H=Math.round(Math.min(W*1.32,Math.max(W*0.6,(b0[1][1]-b0[0][1])+40)));svg.attr('viewBox',`0 0 ${W} ${H}`);
+  const path=d3.geoPath(d3.geoMercator().fitExtent([[W*0.04,20],[W*0.96,H-20]],fc));
+  if(!GEO.cmesh.has(C)){const z=g=>g.properties.zone,c=g=>g.properties.county;
+    GEO.cmesh.set(C,{zl:topojson.mesh(GEO.topo,GEO.obj,(a,b)=>(c(a)===C||c(b)===C)&&(a===b||z(a)!==z(b))),tl:topojson.mesh(GEO.topo,GEO.obj,(a,b)=>a!==b&&c(a)===C&&z(a)===z(b)),ol:topojson.mesh(GEO.topo,GEO.obj,(a,b)=>a!==b&&c(a)!==C&&c(b)!==C)});}
+  const ms=GEO.cmesh.get(C);
+  const g=svg.append('g');
+  g.selectAll('path.o').data(GEO.towns.filter(f=>f.properties.county!==C)).join('path').attr('class','o').attr('d',path).style('fill','#e9e6df').style('pointer-events','none');
+  g.append('path').datum(ms.ol).attr('d',path).style('fill','none').style('stroke','#fff').attr('stroke-width',.8).style('pointer-events','none');
+  {const oc=new Map();for(const f of GEO.towns){const c=f.properties.county;if(c===C)continue;if(!oc.has(c))oc.set(c,[]);oc.get(c).push(f);}
+   for(const [c,ff] of oc){const ct=path.centroid({type:'FeatureCollection',features:ff});if(!(ct[0]>30&&ct[0]<W-30&&ct[1]>14&&ct[1]<H-10))continue;
+     g.append('text').attr('x',ct[0]).attr('y',ct[1]).attr('text-anchor','middle').attr('dy','.35em').style('fill','#8f897d').style('font-size','11px').style('pointer-events','none').text(c);}}
+  g.selectAll('path.t').data(fs).join('path').attr('class','t').attr('d',path).style('fill',fT).on('mousemove',show).on('mouseleave',hide).on('click',show);
+  g.append('path').datum(ms.tl).attr('d',path).style('fill','none').style('stroke','var(--cds-chart-grid)').attr('stroke-width',.7).style('pointer-events','none');
+  g.append('path').datum(ms.zl).attr('d',path).style('fill','none').style('stroke','#fff').attr('stroke-width',4).style('pointer-events','none');
+  g.append('path').datum(ms.zl).attr('d',path).style('fill','none').style('stroke','var(--color-fg)').attr('stroke-width',1.6).style('pointer-events','none');
+  const best=new Map();for(const f of fs){const z=f.properties.zone;if(!z)continue;const a=path.area(f);if(!best.has(z)||a>best.get(z).a)best.set(z,{a,f});}
+  const labs=[...best.entries()].map(([z,v])=>{const p=pole(path,v.f);return {z,x:p[0],y:p[1],a:m.get(z)};});
+  labs.forEach(r=>{r.ox=r.x;r.oy=r.y;});
+  {const sim=d3.forceSimulation(labs).force('x',d3.forceX(r=>r.ox).strength(.25)).force('y',d3.forceY(r=>r.oy).strength(.25)).force('c',d3.forceCollide(W<420?18:24)).stop();for(let k=0;k<160;k++)sim.tick();}
+  const lk=g.append('g').style('pointer-events','none');labs.filter(r=>Math.hypot(r.x-r.ox,r.y-r.oy)>10).forEach(r=>lk.append('line').attr('x1',r.ox).attr('y1',r.oy).attr('x2',r.x).attr('y2',r.y).style('stroke','var(--color-fg)').attr('stroke-width',.8));
+  const nd=g.append('g').style('pointer-events','none').selectAll('g').data(labs).join('g').attr('transform',r=>`translate(${r.x},${r.y})`);
+  const fsz=W<420?10:12,r0=W<420?9:12;
+  nd.filter(r=>r.a).append('circle').attr('r',r=>r0+(r.a.t>=10?2:0)+(r.a.t>=100?3:0)).style('fill','var(--color-panel)').style('stroke','var(--color-fg)').attr('stroke-width',1.2);
+  nd.filter(r=>r.a).append('text').attr('text-anchor','middle').attr('dy','.35em').style('fill','var(--color-fg)').style('font-size',fsz+'px').style('font-weight',700).text(r=>r.a.t);
+  nd.append('text').attr('text-anchor','middle').attr('y',r=>r.a?r0+fsz+3:4).style('fill','var(--color-fg)').style('font-size',(fsz-1)+'px').style('font-weight',600)
+    .style('paint-order','stroke').style('stroke','rgba(255,255,255,.9)').style('stroke-width','3px').text(r=>r.z);}
+function zoneTable(C,v){const cs=new Set(codesOf(v));const zs=ZONES.filter(z=>z[1]===C).map(z=>zinfo.get(z[0]));
+  let html='',T={c:0,t:0,k:0};
+  for(const i of zs){const L=rows.filter(r=>r.zid===i.id&&cs.has(r.code)).sort((a,b)=>b.c-a.c||cmp(lname.get(a.code),lname.get(b.code)));
+    const tag=i.type!=='一般'?`<span class="zm-tag">${i.type==='離島'?'離島':'山地'}</span>`:'';
+    const zc=n=>`<td rowspan="${n}" style="min-width:7em"><b>${i.id}</b>${tag}<div class="zm-zt">${i.towns}</div></td>`;
+    if(!L.length){html+=`<tr class="zs">${zc(1)}<td class="none">無開班</td><td class="zm-num none">—</td><td class="zm-num none">0</td></tr>`;continue;}
+    T.k++;const c=L.reduce((s,r)=>s+r.c,0),t=L.reduce((s,r)=>s+r.t,0);T.c+=c;T.t+=t;
+    const span=L.length+(L.length>1?1:0);
+    L.forEach((r,k)=>{html+=`<tr${k===0?' class="zs"':''}>${k===0?zc(span):''}<td class="lang">${lname.get(r.code)}</td><td class="zm-num">${r.c}</td><td class="zm-num"><b>${r.t}</b></td></tr>`;});
+    if(L.length>1)html+=`<tr class="sub"><td>小計（${L.length} 個語別）</td><td class="zm-num">${c}</td><td class="zm-num">${t}</td></tr>`;}
+  return {html,foot:`<tr><td colspan="2">合計（${zs.length} 區，${T.k} 區有開班）</td><td class="zm-num">${T.c}</td><td class="zm-num">${T.t}</td></tr>`};}
 function redraw(){const v=sel.value,m=agg(v),st=steps(v);sel.style.fontWeight=(v==='ALL'||v.startsWith('G:'))?'700':'400';
   document.querySelectorAll('.lname').forEach(e=>e.textContent=labelOf(v));
   document.getElementById('legend').innerHTML=st.map((s,i)=>`<span><span class="zm-sw" style="background:${COL[i]}"></span>${s[1]}</span>`).join('')+'<span><span class="zm-sw" style="background:var(--color-bg)"></span>無開班</span>';
   document.querySelectorAll('#ltab tr').forEach(tr=>tr.classList.toggle('on',tr.dataset.v===v));
-  const zs=[...m.values()].sort((a,b)=>zinfo.get(a.zid).ord-zinfo.get(b.zid).ord);
+  const C=csel.value;document.body.classList.toggle('cmode',!!C);document.getElementById('rhead').closest('table').classList.toggle('ztab',!!C);document.querySelectorAll('.cname').forEach(e=>e.textContent=C?C+'・':'');
+  document.getElementById('mapnote').style.display=C?'none':'';
+  const zs=[...m.values()].filter(a=>!C||zinfo.get(a.zid).county===C).sort((a,b)=>zinfo.get(a.zid).ord-zinfo.get(b.zid).ord);
   const byC=new Map();for(const a of zs){const c=zinfo.get(a.zid).county;if(!byC.has(c))byC.set(c,{z:0,c:0,t:0});const x=byC.get(c);x.z++;x.c+=a.c;x.t+=a.t;}
+  const rt=document.getElementById('rtitle');
+  if(C){rt.innerHTML=`${C}各分區需求師資：<span class="lname">${labelOf(v)}</span>`;
+    document.getElementById('rhead').innerHTML='<tr><th>區域</th><th>語別</th><th class="zm-num">班數</th><th class="zm-num">需求師資</th></tr>';
+    const zt=zoneTable(C,v);document.getElementById('ctab').innerHTML=zt.html;document.getElementById('cfoot').innerHTML=zt.foot;}
+  else{rt.innerHTML=`各縣市需求師資：<span class="lname">${labelOf(v)}</span>`;
+  document.getElementById('rhead').innerHTML='<tr><th>縣市</th><th class="zm-num">有開班區域</th><th class="zm-num">班數</th><th class="zm-num">需求師資</th></tr>';
   document.getElementById('ctab').innerHTML=[...byC.entries()].map(([c,x])=>`<tr><td>${c}</td><td class="zm-num">${x.z}</td><td class="zm-num">${x.c}</td><td class="zm-num"><b>${x.t}</b></td></tr>`).join('');
-  document.getElementById('cfoot').innerHTML=`<tr><td>合計（${byC.size} 縣市）</td><td class="zm-num">${zs.length}</td><td class="zm-num">${sum(m,'c')}</td><td class="zm-num">${sum(m,'t')}</td></tr>`;
+  document.getElementById('cfoot').innerHTML=`<tr><td>合計（${byC.size} 縣市）</td><td class="zm-num">${zs.length}</td><td class="zm-num">${sum(m,'c')}</td><td class="zm-num">${sum(m,'t')}</td></tr>`;}
   document.getElementById('ztab').innerHTML=zs.map(a=>{const i=zinfo.get(a.zid);return `<tr><td style="white-space:nowrap"><b>${a.zid}</b></td><td style="white-space:nowrap">${i.county}</td><td class="zm-towns">${i.towns}</td><td class="zm-num">${a.c}</td><td class="zm-num"><b>${a.t}</b></td></tr>`;}).join('');
   drawMap(m,st);}
-sel.addEventListener('change',redraw);
+sel.addEventListener('change',redraw);csel.addEventListener('change',redraw);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redraw,150);});
 redraw();
 fetch('https://cdn.jsdelivr.net/npm/taiwan-atlas@2021.9.20/towns-10t.json').then(r=>r.json()).then(t=>{GEO=buildGeo(t);redraw();document.body.dataset.ready='1';}).catch(()=>{mapEl.insertAdjacentHTML('afterbegin','<p style="color:var(--color-bad)">地圖界線載入失敗，請重新整理。</p>');});
