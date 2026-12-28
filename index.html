@@ -21,6 +21,9 @@
 .zm-table tr.zs td{border-top:2px solid #cfcabf}
 .zm-table td.none{color:var(--color-fg-muted)}
 .zm-table tr.sub td:first-child{white-space:nowrap}
+.zm-table.ztab td.zid{vertical-align:middle;text-align:center;white-space:nowrap}
+.zm-table.ztab td.zid .zm-tag{margin:3px 0 0}
+.zm-table.ztab td.ztw{white-space:nowrap;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.75}
 .zm-table.ztab td.lang{white-space:nowrap}
 @media (min-width:760px){body.cmode #map-card{position:sticky;top:10px}}
 @media print{body.cmode #map-card{position:static}}
@@ -207,13 +210,13 @@ function zoneTable(C,v){const cs=new Set(codesOf(v));const zs=ZONES.filter(z=>z[
   let html='',T={c:0,t:0,k:0};
   for(const i of zs){const L=rows.filter(r=>r.zid===i.id&&cs.has(r.code)).sort((a,b)=>b.c-a.c||cmp(lname.get(a.code),lname.get(b.code)));
     const tag=i.type!=='一般'?`<span class="zm-tag">${i.type==='離島'?'離島':'山地'}</span>`:'';
-    const zc=n=>`<td rowspan="${n}" style="min-width:7em"><b>${i.id}</b>${tag}<div class="zm-zt">${i.towns}</div></td>`;
+    const zc=n=>`<td rowspan="${n}" class="zid"><b>${i.id}</b>${tag?'<br>'+tag:''}</td><td rowspan="${n}" class="ztw">${i.towns.split('、').map(t=>`<div>${t}</div>`).join('')}</td>`;
     if(!L.length){html+=`<tr class="zs">${zc(1)}<td class="none">無開班</td><td class="zm-num none">—</td><td class="zm-num none">0</td></tr>`;continue;}
     T.k++;const c=L.reduce((s,r)=>s+r.c,0),t=L.reduce((s,r)=>s+r.t,0);T.c+=c;T.t+=t;
     const span=L.length+(L.length>1?1:0);
     L.forEach((r,k)=>{html+=`<tr${k===0?' class="zs"':''}>${k===0?zc(span):''}<td class="lang">${lname.get(r.code)}</td><td class="zm-num">${r.c}</td><td class="zm-num"><b>${r.t}</b></td></tr>`;});
     if(L.length>1)html+=`<tr class="sub"><td>小計（${L.length} 個語別）</td><td class="zm-num">${c}</td><td class="zm-num">${t}</td></tr>`;}
-  return {html,foot:`<tr><td colspan="2">合計（${zs.length} 區，${T.k} 區有開班）</td><td class="zm-num">${T.c}</td><td class="zm-num">${T.t}</td></tr>`};}
+  return {html,foot:`<tr><td colspan="3">合計（${zs.length} 區，${T.k} 區有開班）</td><td class="zm-num">${T.c}</td><td class="zm-num">${T.t}</td></tr>`};}
 function redraw(){const v=sel.value,m=agg(v),st=steps(v);sel.style.fontWeight=(v==='ALL'||v.startsWith('G:'))?'700':'400';
   document.querySelectorAll('.lname').forEach(e=>e.textContent=labelOf(v));
   document.getElementById('legend').innerHTML=st.map((s,i)=>`<span><span class="zm-sw" style="background:${COL[i]}"></span>${s[1]}</span>`).join('')+'<span><span class="zm-sw" style="background:var(--color-bg)"></span>無開班</span>';
@@ -224,7 +227,7 @@ function redraw(){const v=sel.value,m=agg(v),st=steps(v);sel.style.fontWeight=(v
   const byC=new Map();for(const a of zs){const c=zinfo.get(a.zid).county;if(!byC.has(c))byC.set(c,{z:0,c:0,t:0});const x=byC.get(c);x.z++;x.c+=a.c;x.t+=a.t;}
   const rt=document.getElementById('rtitle');
   if(C){rt.innerHTML=`${C}各分區需求師資：<span class="lname">${labelOf(v)}</span>`;
-    document.getElementById('rhead').innerHTML='<tr><th>區域</th><th>語別</th><th class="zm-num">班數</th><th class="zm-num">需求師資</th></tr>';
+    document.getElementById('rhead').innerHTML='<tr><th>區域</th><th>涵蓋鄉鎮市區</th><th>語別</th><th class="zm-num">班數</th><th class="zm-num">需求師資</th></tr>';
     const zt=zoneTable(C,v);document.getElementById('ctab').innerHTML=zt.html;document.getElementById('cfoot').innerHTML=zt.foot;}
   else{rt.innerHTML=`各縣市需求師資：<span class="lname">${labelOf(v)}</span>`;
   document.getElementById('rhead').innerHTML='<tr><th>縣市</th><th class="zm-num">有開班區域</th><th class="zm-num">班數</th><th class="zm-num">需求師資</th></tr>';
